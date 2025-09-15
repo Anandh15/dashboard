@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <title>Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: #a0aec0;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100 font-sans text-gray-800">
+  <div id="app" class="flex min-h-screen">
+
+    <aside class="bg-gray-900 text-gray-300 w-56 flex flex-col select-none min-h-screen">
+      <div class="flex items-center space-x-2 px-4 py-3 border-b border-gray-700"></div>
+      <nav class="flex-1 overflow-y-auto pt-3 pb-6">
+        <ul class="space-y-1 text-sm">
+          <li v-for="item in menuItems" :key="item.text">
+            <template v-if="item.submenu">
+              <div @click="toggleSubmenu(item.text)"
+                class="flex items-center px-4 py-2 cursor-pointer select-none rounded hover:bg-gray-700"
+                :class="{ 'bg-blue-700 text-white': activeMenu === item.text }">
+                <i :class="item.icon + ' w-4'"></i>
+                <span class="ml-3 font-semibold" v-text="item.text"></span>
+                <i class="fas fa-chevron-down ml-auto text-xs"
+                  :class="{ 'transform rotate-180': openSubmenus.includes(item.text) }"></i>
+              </div>
+              <ul v-show="openSubmenus.includes(item.text)"
+                class="ml-8 mt-1 space-y-1 text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                <li v-for="sub in item.submenu" :key="sub.text"
+                  class="block px-4 py-1 text-gray-300 hover:text-white hover:underline cursor-pointer"
+                  @click="setActiveSubmenu(sub.text)" :class="{
+                                        'text-white underline': activeSubmenu === sub.text,
+                                    }">
+                  {{ sub.text }}
+                </li>
+              </ul>
+            </template>
+            <template v-else>
+              <a href="#" class="flex items-center px-4 py-2 hover:bg-gray-700 rounded"
+                :class="{ 'bg-blue-700 text-white': activeMenu === item.text }"
+                @click.prevent="setActiveMenu(item.text)">
+                <i :class="item.icon + ' w-4'"></i>
+                <span class="ml-3" v-text="item.text"></span>
+                <span v-if="item.badge"
+                  class="absolute right-4 top-2 text-xs font-semibold text-white bg-red-600 rounded px-1.5">
+                  {{ item.badge }}</span>
+              </a>
+            </template>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-6 relative">
+      <div
+        class="fixed top-0 left-0 right-0 h-12 bg-gray-900 text-gray-300 flex items-center justify-between px-4 text-xs z-50">
+        <div class="flex items-center space-x-4">
+          <div class="w-6 h-6 bg-gray-700 rounded-sm flex items-center justify-center">
+            <span class="text-white text-[10px] font-bold">A</span>
+          </div>
+          <div class="cursor-pointer hover:text-white flex items-center space-x-2">
+            <i class="fas fa-home"></i>
+            <span>ArivElm</span>
+          </div>
+          <div class="relative flex items-center cursor-pointer hover:text-white">
+            <i class="fas fa-envelope"></i>
+            <span class="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] px-1 rounded-full">0</span>
+          </div>
+          <div class="cursor-pointer hover:text-white flex items-center space-x-2">
+            <i class="fas fa-plus"></i>
+            <span>New</span>
+          </div>
+          <div class="cursor-pointer hover:text-white flex items-center space-x-2">
+            <i class="fas fa-chart-line"></i>
+            <span>Rank Math SEO</span>
+          </div>
+          <div class="cursor-pointer hover:text-white flex items-center space-x-2">
+            <i class="fas fa-link"></i>
+            <span>GoDaddy Quick Links</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="flex items-center space-x-1 cursor-pointer hover:text-white">
+            <i class="fas fa-wrench"></i>
+            <span>WP Maintenance</span>
+          </div>
+          <div class="flex items-center space-x-2 cursor-pointer hover:text-white">
+            <span>Hi, {{ username }}</span>
+            <img src="https://storage.googleapis.com/a1aa/image/085053cd-879e-44ed-3e82-e3e3816b92cb.jpg"
+              alt="User avatar" class="w-5 h-5 rounded-full border border-gray-600" />
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-12">
+        <div v-if="activeMenu === 'Smart Email Manager' && activeSubmenu === 'Email Dashboard'">
+          <h2 class="text-lg font-semibold mb-4">Users</h2>
+          <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="bg-white shadow rounded p-4 text-center">
+              <p class="text-2xl font-bold">{{ stats.totalUsers }}</p>
+              <p class="text-gray-600">Total Users</p>
+            </div>
+            <div class="bg-blue-100 shadow rounded p-4 text-center">
+              <p class="text-2xl font-bold">{{ stats.activeUsers }}</p>
+              <p class="text-gray-600">Total Active Users</p>
+            </div>
+            <div class="bg-red-100 shadow rounded p-4 text-center">
+              <p class="text-2xl font-bold">{{ stats.disabledUsers }}</p>
+              <p class="text-gray-600">Total Disabled Users</p>
+            </div>
+            <div class="bg-gray-200 shadow rounded p-4 text-center">
+              <p class="text-2xl font-bold">{{ stats.uniqueDomains }}</p>
+              <p class="text-gray-600">Unique Domains</p>
+            </div>
+          </div>
+          <h2 class="text-lg font-semibold mb-4">Emails</h2>
+          <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="bg-white shadow rounded p-4 text-center">
+              <p class="text-2xl font-bold">{{ stats.totalEmails }}</p>
+              <p class="text-gray-600">Total Emails</p>
+            </div>
+            <div class="bg-blue-100 shadow rounded p-4 text-center">
+              <p class="text-2xl font-bold">{{ stats.sentEmails }}</p>
+              <p class="text-gray-600">Sent Emails</p>
+            </div>
+            <div class="bg-red-100 shadow rounded p-4 text-center">
+              <p class="text-2xl font-bold">{{ stats.failedEmails }}</p>
+              <p class="text-gray-600">Failed Emails</p>
+            </div>
+          </div>
+          <h2 class="text-lg font-semibold mb-2">Recent Email Logs</h2>
+          <div class="overflow-x-auto mb-6">
+            <table class="w-full border text-sm">
+              <thead class="bg-gray-200 text-gray-700">
+                <tr>
+                  <th class="px-3 py-2 text-left">To</th>
+                  <th class="px-3 py-2 text-left">Subject</th>
+                  <th class="px-3 py-2 text-left">Status</th>
+                  <th class="px-3 py-2 text-left">Sent At</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="log in emailLogs" :key="log.id" class="border-t">
+                  <td class="px-3 py-2">{{ log.to }}</td>
+                  <td class="px-3 py-2">{{ log.subject }}</td>
+                  <td class="px-3 py-2">{{ log.status }}</td>
+                  <td class="px-3 py-2">{{ log.sentAt }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h2 class="text-lg font-semibold mb-2">Available Templates</h2>
+          <ul class="bg-white shadow rounded divide-y">
+            <li v-for="tpl in templates" :key="tpl.id" class="px-4 py-2 hover:bg-gray-50 cursor-pointer">
+              {{ tpl.name }} — <span class="text-gray-500">{{ tpl.desc }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="activeMenu === 'Smart Email Manager' && activeSubmenu === 'Verify Email'">
+          <div class="flex space-x-4 mb-6">
+            <button @click="verifyTab = 'single'" class="px-4 py-2 rounded-lg"
+              :class="verifyTab === 'single' ? 'bg-blue-600 text-white' : 'bg-gray-200'">
+              Single Verify
+            </button>
+            <button @click="verifyTab = 'bulk'" class="px-4 py-2 rounded-lg"
+              :class="verifyTab === 'bulk' ? 'bg-blue-600 text-white' : 'bg-gray-200'">
+              Bulk Verify
+            </button>
+          </div>
+          <div v-if="verifyTab === 'single'" class="bg-white p-6 rounded shadow-md w-full md:w-2/3 lg:w-1/2">
+            <h2 class="text-lg font-semibold mb-4">Single Email Verification</h2>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-semibold mb-1">First Name</label>
+                <input v-model="singleVerify.firstName" type="text"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-1">Last Name</label>
+                <input v-model="singleVerify.lastName" type="text"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-1">Domain</label>
+                <input v-model="singleVerify.domain" type="text" placeholder="example.com"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+              </div>
+              <button @click="generateSingleEmail" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                Generate Email
+              </button>
+            </div>
+            <div v-if="singleResults.length" class="mt-6">
+              <h3 class="font-semibold mb-2">Possible Emails:</h3>
+              <ul class="list-disc ml-5 space-y-1">
+                <li v-for="(email, idx) in singleResults" :key="idx">{{ email }}</li>
+              </ul>
+            </div>
+          </div>
+          <div v-if="verifyTab === 'bulk'" class="bg-white p-6 rounded shadow-md w-full">
+            <h2 class="text-lg font-semibold mb-4">Bulk Email Verification</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="p-2 text-left">First Name</th>
+                    <th class="p-2 text-left">Last Name</th>
+                    <th class="p-2 text-left">Domain</th>
+                    <th class="p-2"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, idx) in bulkVerify" :key="idx" class="border-t">
+                    <td><input v-model="row.firstName" type="text" class="border rounded p-1 w-full"></td>
+                    <td><input v-model="row.lastName" type="text" class="border rounded p-1 w-full"></td>
+                    <td><input v-model="row.domain" type="text" class="border rounded p-1 w-full"></td>
+                    <td>
+                      <button @click="removeBulkRow(idx)" class="text-red-600 hover:underline">Remove</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="flex space-x-3 mt-4">
+              <button @click="addBulkRow" class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">+ Add
+                Row</button>
+              <button @click="generateBulkEmails"
+                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Generate
+                Emails</button>
+            </div>
+            <div v-if="bulkResults.length" class="mt-6">
+              <h3 class="font-semibold mb-2">Generated Emails:</h3>
+              <ul class="list-disc ml-5 space-y-1">
+                <li v-for="(email, idx) in bulkResults" :key="idx">{{ email }}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="activeMenu === 'Smart Email Manager' && activeSubmenu === 'Send Email'">
+          <div class="flex space-x-4 mb-6">
+            <button @click="sendTab = 'single'" class="px-4 py-2 rounded-lg"
+              :class="sendTab === 'single' ? 'bg-blue-600 text-white' : 'bg-gray-200'">
+              Single Send
+            </button>
+            <button @click="sendTab = 'bulk'" class="px-4 py-2 rounded-lg"
+              :class="sendTab === 'bulk' ? 'bg-blue-600 text-white' : 'bg-gray-200'">
+              Bulk Send
+            </button>
+            <button @click="sendTab = 'bulk-schedule'" class="px-4 py-2 rounded-lg"
+              :class="sendTab === 'bulk-schedule' ? 'bg-blue-600 text-white' : 'bg-gray-200'">
+              Bulk Schedule Send
+            </button>
+          </div>
+
+          <div v-if="sendTab === 'single'" class="bg-white p-6 rounded-md shadow-md w-full md:w-2/3 lg:w-1/2">
+            <h2 class="text-lg font-semibold mb-4">Send Single Email (Template-Based)</h2>
+            <div class="space-y-4">
+              <div>
+                <label for="template-single" class="block text-sm font-semibold mb-1">Select
+                  Template:</label>
+                <select id="template-single" v-model="singleSend.template"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+                  <option disabled value="">-- Choose a Template --</option>
+                  <option v-for="tpl in templates" :key="tpl.id" :value="tpl.name">{{ tpl.name }}
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="email-single" class="block text-sm font-semibold mb-1">Select Email:</label>
+                <div class="flex items-center space-x-2">
+                  <input type="email" id="email-single" v-model="singleSend.email"
+                    class="flex-1 border rounded p-2 focus:ring focus:ring-blue-200" placeholder="" required>
+                  <button @click="sendSingleEmail" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                    <i class="fas fa-paper-plane mr-2"></i>Send Email
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div v-if="successMessage.single"
+              class="mt-4 p-3 bg-green-100 text-green-700 border-l-4 border-green-500 rounded">
+              <p>{{ successMessage.single }}</p>
+            </div>
+          </div>
+
+          <div v-if="sendTab === 'bulk'" class="bg-white p-6 rounded-md shadow-md w-full">
+            <h2 class="text-lg font-semibold mb-4">Send Bulk Emails Using Template</h2>
+            <div class="space-y-4">
+              <div>
+                <label for="template-bulk" class="block text-sm font-semibold mb-1">Select Email
+                  template:</label>
+                <select id="template-bulk" v-model="bulkSend.template"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+                  <option disabled value="">-- Choose a Template --</option>
+                  <option v-for="tpl in templates" :key="tpl.id" :value="tpl.name">{{ tpl.name }}
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="recipients-bulk" class="block text-sm font-semibold mb-1">Select
+                  Recipients:</label>
+                <div class="flex items-start space-x-2">
+                  <textarea id="recipients-bulk" v-model="bulkSend.recipients" rows="10"
+                    class="flex-1 border rounded p-2 focus:ring focus:ring-blue-200" placeholder=""></textarea>
+                  <button @click="sendBulkEmails" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                    <i class="fas fa-paper-plane mr-2"></i>Send Selected
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div v-if="successMessage.bulk"
+              class="mt-4 p-3 bg-green-100 text-green-700 border-l-4 border-green-500 rounded">
+              <p>{{ successMessage.bulk }}</p>
+            </div>
+          </div>
+
+          <div v-if="sendTab === 'bulk-schedule'" class="bg-white p-6 rounded-md shadow-md w-full">
+            <h2 class="text-lg font-semibold mb-4">Send Bulk Emails Using Template</h2>
+            <div class="space-y-4">
+              <div>
+                <label for="template-schedule" class="block text-sm font-semibold mb-1">Select Email
+                  template:</label>
+                <select id="template-schedule" v-model="bulkSchedule.template"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+                  <option disabled value="">-- Choose a Template --</option>
+                  <option v-for="tpl in templates" :key="tpl.id" :value="tpl.name">{{ tpl.name }}
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="recipients-schedule" class="block text-sm font-semibold mb-1">Select
+                  Recipients:</label>
+                <textarea id="recipients-schedule" v-model="bulkSchedule.recipients" rows="10"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200" placeholder=""></textarea>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Schedule Date & Time:</label>
+                  <input type="datetime-local" v-model="bulkSchedule.datetime"
+                    class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Select Timezone</label>
+                  <select v-model="bulkSchedule.timezone"
+                    class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+                    <option value="(+05:30) Asia/Kolkata">(+05:30) Asia/Kolkata</option>
+                    <option value="(+00:00) UTC">(+00:00) UTC</option>
+                    <option value="(-05:00) America/New_York">(-05:00) America/New_York</option>
+                  </select>
+                </div>
+              </div>
+              <button @click="scheduleBulkEmails" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                <i class="fas fa-clock mr-2"></i>Schedule Send Selected
+              </button>
+            </div>
+            <div v-if="successMessage.schedule"
+              class="mt-4 p-3 bg-green-100 text-green-700 border-l-4 border-green-500 rounded">
+              <p>{{ successMessage.schedule }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="activeMenu === 'Smart Email Manager' && activeSubmenu === 'SMTP Settings'"
+          class="bg-white p-6 rounded-md shadow-md w-full md:w-2/3 lg:w-1/2">
+          <h2 class="text-lg font-semibold mb-4">SMTP Settings</h2>
+          <form @submit.prevent="saveSmtpSettings" class="space-y-4">
+            <div>
+              <label for="smtp-host" class="block text-sm font-semibold mb-1">SMTP Host</label>
+              <input id="smtp-host" type="text" v-model="smtpSettings.host" placeholder=""
+                class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+            </div>
+            <div>
+              <label for="smtp-port" class="block text-sm font-semibold mb-1">SMTP Port</label>
+              <input id="smtp-port" type="number" v-model="smtpSettings.port" placeholder=""
+                class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+            </div>
+            <div>
+              <label for="smtp-username" class="block text-sm font-semibold mb-1">SMTP Username</label>
+              <input id="smtp-username" type="text" v-model="smtpSettings.username" placeholder=""
+                class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+            </div>
+            <div>
+              <label for="smtp-password" class="block text-sm font-semibold mb-1">SMTP App Password</label>
+              <input id="smtp-password" type="password" v-model="smtpSettings.password" placeholder=""
+                class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+            </div>
+            <div>
+              <label for="from-email" class="block text-sm font-semibold mb-1">From Email</label>
+              <input id="from-email" type="email" v-model="smtpSettings.fromEmail" placeholder=""
+                class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+            </div>
+            <div>
+              <label for="from-name" class="block text-sm font-semibold mb-1">From Name</label>
+              <input id="from-name" type="text" v-model="smtpSettings.fromName" placeholder=""
+                class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+            </div>
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+              <i class="fas fa-save mr-2"></i>Save Settings
+            </button>
+          </form>
+          <div v-if="successMessage.smtp"
+            class="mt-4 p-3 bg-green-100 text-green-700 border-l-4 border-green-500 rounded">
+            <p>{{ successMessage.smtp }}</p>
+          </div>
+        </div>
+
+        <div v-if="activeMenu === 'Smart Email Manager' && activeSubmenu === 'Templates'">
+          <div class="bg-white p-6 rounded-md shadow-md mb-6">
+            <h2 class="text-lg font-semibold mb-4">Add New Template</h2>
+            <div class="space-y-4">
+              <div>
+                <label for="template-title" class="block text-sm font-semibold mb-1">Template Title</label>
+                <input type="text" id="template-title" v-model="newTemplate.title" placeholder="e.g. Welcome Email"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+              </div>
+              <div>
+                <label for="template-subject" class="block text-sm font-semibold mb-1">Email Subject</label>
+                <input type="text" id="template-subject" v-model="newTemplate.subject"
+                  placeholder="e.g. Welcome to Our Service"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200">
+              </div>
+              <div>
+                <label for="template-body" class="block text-sm font-semibold mb-1">Email Body</label>
+                <textarea id="template-body" v-model="newTemplate.body" rows="8"
+                  class="w-full border rounded p-2 focus:ring focus:ring-blue-200"></textarea>
+              </div>
+              <button @click="addTemplate" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                <i class="fas fa-plus mr-2"></i>Add Template
+              </button>
+            </div>
+            <div v-if="successMessage.templates"
+              class="mt-4 p-3 bg-green-100 text-green-700 border-l-4 border-green-500 rounded">
+              <p>{{ successMessage.templates }}</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-md shadow-md">
+            <h2 class="text-lg font-semibold mb-4">Existing Templates</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="p-2 text-left">Title</th>
+                    <th class="p-2 text-left">Subject</th>
+                    <th class="p-2 text-left">Created</th>
+                    <th class="p-2 text-left">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(tpl, idx) in templates" :key="tpl.id" class="border-t">
+                    <td class="p-2">{{ tpl.name }}</td>
+                    <td class="p-2">{{ tpl.desc }}</td>
+                    <td class="p-2">{{ tpl.created }}</td>
+                    <td class="p-2 space-x-2">
+                      <button @click="editTemplate(tpl)" class="text-blue-600 hover:underline">Edit</button>
+                      <button @click="deleteTemplate(tpl.id)" class="text-red-600 hover:underline">Delete</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="activeMenu === 'Smart Email Manager' && activeSubmenu === 'Email Logs'">
+          <h2 class="text-lg font-semibold mb-4">All Email Logs</h2>
+          <div class="bg-white p-6 rounded-md shadow-md">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="p-2 text-left">To</th>
+                    <th class="p-2 text-left">Subject</th>
+                    <th class="p-2 text-left">Status</th>
+                    <th class="p-2 text-left">Sent At</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="log in emailLogs" :key="log.id" class="border-t">
+                    <td class="p-2">{{ log.to }}</td>
+                    <td class="p-2">{{ log.subject }}</td>
+                    <td class="p-2">
+                      <span :class="{'text-green-600': log.status === 'Sent', 'text-red-600': log.status === 'Failed'}">
+                        {{ log.status }}
+                      </span>
+                    </td>
+                    <td class="p-2">{{ log.sentAt }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="activeMenu === 'Smart Email Manager' && activeSubmenu === 'Scheduled Emails'">
+          <h2 class="text-lg font-semibold mb-4">Scheduled Emails</h2>
+          <div class="bg-white p-6 rounded-md shadow-md">
+            <div v-if="scheduledEmails.length > 0" class="overflow-x-auto">
+              <table class="w-full text-sm border">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="p-2 text-left">Recipients</th>
+                    <th class="p-2 text-left">Template</th>
+                    <th class="p-2 text-left">Scheduled For</th>
+                    <th class="p-2 text-left">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="schedule in scheduledEmails" :key="schedule.id" class="border-t">
+                    <td class="p-2">{{ schedule.recipients }}</td>
+                    <td class="p-2">{{ schedule.template }}</td>
+                    <td class="p-2">{{ schedule.datetime }}</td>
+                    <td class="p-2">{{ schedule.status }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div v-else class="text-center text-gray-500 py-10">
+              No emails are currently scheduled.
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          username: "User",
+          activeMenu: "Smart Email Manager",
+          activeSubmenu: "Email Dashboard",
+          openSubmenus: ["Smart Email Manager"],
+          verifyTab: "single",
+          sendTab: "single",
+          singleVerify: { firstName: "", lastName: "", domain: "" },
+          singleResults: [],
+          bulkVerify: [{ firstName: "", lastName: "", domain: "" }],
+          bulkResults: [],
+          singleSend: { template: "", email: "" },
+          bulkSend: { template: "", recipients: "" },
+          bulkSchedule: { template: "", recipients: "", datetime: "", timezone: "(+05:30) Asia/Kolkata" },
+          smtpSettings: {
+            host: "",
+            port: "",
+            username: "",
+            password: "",
+            fromEmail: "",
+            fromName: ""
+          },
+          newTemplate: { title: "", subject: "", body: "" },
+          successMessage: {
+            single: "",
+            bulk: "",
+            schedule: "",
+            smtp: "",
+            templates: ""
+          },
+          menuItems: [
+            { text: "GoDaddy", icon: "fas fa-globe-americas" },
+            { text: "Dashboard", icon: "fas fa-tachometer-alt" },
+            { text: "Site Kit", icon: "fas fa-cogs" },
+            { text: "Posts", icon: "fas fa-file-alt" },
+            { text: "Portfolio", icon: "fas fa-briefcase" },
+            { text: "Media", icon: "fas fa-photo-video", badge: "1" },
+            { text: "Razorpay Buttons", icon: "fas fa-credit-card" },
+            { text: "Pages", icon: "fas fa-file" },
+            { text: "Comments", icon: "fas fa-comments" },
+            {
+              text: "Smart Email Manager",
+              icon: "fas fa-envelope-open-text",
+              submenu: [
+                { text: "Email Dashboard" },
+                { text: "Verify Email" },
+                { text: "Send Email" },
+                { text: "SMTP Settings" },
+                { text: "Templates" },
+                { text: "Email Logs" },
+                { text: "Scheduled Emails" },
+              ],
+            },
+            { text: "Contact", icon: "fas fa-envelope" },
+            { text: "Rank Math SEO", icon: "fas fa-chart-line" },
+            { text: "WP Table Builder", icon: "fas fa-table" },
+            { text: "Elementor", icon: "fab fa-elementor" },
+            { text: "Templates", icon: "fas fa-file-alt" },
+            { text: "Appearance", icon: "fas fa-paint-brush" },
+            { text: "Plugins", icon: "fas fa-plug" },
+            { text: "Users", icon: "fas fa-user" },
+            { text: "Tools", icon: "fas fa-wrench" },
+            { text: "Settings", icon: "fas fa-toolbox" },
+            { text: "Custom Fields", icon: "fas fa-list" },
+            { text: "Code Snippets", icon: "fas fa-code" },
+            { text: "WP Security", icon: "fas fa-lock" },
+            { text: "WP Maintenance", icon: "fas fa-hammer" },
+            { text: "Smart Slider", icon: "fas fa-graduation-cap" },
+            { text: "Forminator", icon: "fas fa-clipboard-list" },
+            { text: "Collapse Menu", icon: "fas fa-chevron-left" },
+          ],
+          stats: {
+            totalUsers: 0,
+            activeUsers: 0,
+            disabledUsers: 0,
+            uniqueDomains: 0,
+            totalEmails: 0,
+            sentEmails: 0,
+            failedEmails: 0,
+          },
+          emailLogs: [
+
+          ],
+          templates: [
+            { id: 1, name: "Welcome Email", desc: "Welcome to Our Platform", created: "2025-08-19 at 15:00:00" },
+            { id: 2, name: "Password Reset", desc: "Reset Your Password", created: "2025-08-19 at 15:00:00" },
+            { id: 3, name: "Subscription Confirmation", desc: "Confirm Your Subscription", created: "2025-08-19 at 15:00:00" },
+          ],
+          scheduledEmails: [
+
+          ]
+        };
+      },
+      methods: {
+        toggleSubmenu(menuText) {
+          if (this.openSubmenus.includes(menuText)) {
+            this.openSubmenus = this.openSubmenus.filter((m) => m !== menuText);
+          } else {
+            this.openSubmenus.push(menuText);
+          }
+        },
+        setActiveMenu(menuText) {
+          this.activeMenu = menuText;
+          this.activeSubmenu = null;
+          this.openSubmenus = [];
+        },
+        setActiveSubmenu(submenuText) {
+          this.activeSubmenu = submenuText;
+          this.activeMenu = "Smart Email Manager";
+          if (!this.openSubmenus.includes("Smart Email Manager")) {
+            this.openSubmenus.push("Smart Email Manager");
+          }
+        },
+        generateSingleEmail() {
+          const { firstName, lastName, domain } = this.singleVerify;
+          if (!firstName || !lastName || !domain) {
+            alert('Please fill in all fields.');
+            return;
+          }
+          const f = firstName.toLowerCase();
+          const l = lastName.toLowerCase();
+          const d = domain.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, '');
+          this.singleResults = [
+            `${f}@${d}`,
+            `${l}@${d}`,
+            `${f}.${l}@${d}`,
+            `${f[0]}${l}@${d}`,
+            `${l}${f[0]}@${d}`,
+            `${l}.${f}@${d}`,
+            `${f}${l}@${d}`,
+            `${l}${f}@${d}`,
+          ];
+        },
+        addBulkRow() {
+          this.bulkVerify.push({ firstName: "", lastName: "", domain: "" });
+        },
+        removeBulkRow(index) {
+          this.bulkVerify.splice(index, 1);
+        },
+        generateBulkEmails() {
+          this.bulkResults = [];
+          this.bulkVerify.forEach(row => {
+            if (row.firstName && row.lastName && row.domain) {
+              const f = row.firstName.toLowerCase();
+              const l = row.lastName.toLowerCase();
+              const d = row.domain.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, '');
+              this.bulkResults.push(
+                `${f}.${l}@${d}`
+              );
+            }
+          });
+        },
+        sendSingleEmail() {
+          if (!this.singleSend.template || !this.singleSend.email) {
+            alert('Please select a template and enter an email.');
+            return;
+          }
+          console.log("Sending single email:", this.singleSend);
+          this.successMessage.single = `Email to ${this.singleSend.email} using template "${this.singleSend.template}" sent successfully!`;
+          this.resetForm('single');
+          this.addLog(this.singleSend.email, "Manual Send", "Sent");
+          this.stats.totalEmails++;
+          this.stats.sentEmails++;
+        },
+        sendBulkEmails() {
+          const recipientEmails = this.bulkSend.recipients.split('\n').filter(r => r.trim());
+          if (!this.bulkSend.template || recipientEmails.length === 0) {
+            alert('Please select a template and enter recipient emails.');
+            return;
+          }
+          console.log("Sending bulk emails:", this.bulkSend);
+          this.successMessage.bulk = `${recipientEmails.length} emails using template "${this.bulkSend.template}" sent successfully!`;
+          this.resetForm('bulk');
+          recipientEmails.forEach(email => {
+            this.addLog(email, this.bulkSend.template, "Sent");
+          });
+          this.stats.totalEmails += recipientEmails.length;
+          this.stats.sentEmails += recipientEmails.length;
+        },
+        scheduleBulkEmails() {
+          const recipientEmails = this.bulkSchedule.recipients.split('\n').filter(r => r.trim());
+          if (!this.bulkSchedule.template || recipientEmails.length === 0 || !this.bulkSchedule.datetime) {
+            alert('Please select a template, enter recipients, and choose a schedule date/time.');
+            return;
+          }
+          console.log("Scheduling bulk emails:", this.bulkSchedule);
+          this.successMessage.schedule = `${recipientEmails.length} emails using template "${this.bulkSchedule.template}" have been scheduled successfully for ${this.bulkSchedule.datetime}!`;
+          this.scheduledEmails.push({
+            id: Date.now(),
+            recipients: recipientEmails.join(", "),
+            template: this.bulkSchedule.template,
+            datetime: this.bulkSchedule.datetime.replace('T', ' '),
+            status: 'Pending'
+          });
+          this.resetForm('schedule');
+        },
+        addLog(to, subject, status) {
+          this.emailLogs.unshift({
+            id: Date.now(),
+            to: to,
+            subject: subject,
+            status: status,
+            sentAt: new Date().toLocaleString()
+          });
+        },
+        resetForm(form) {
+          setTimeout(() => {
+            if (form === 'single') {
+              this.singleSend = { template: "", email: "" };
+              this.successMessage.single = "";
+            } else if (form === 'bulk') {
+              this.bulkSend = { template: "", recipients: "" };
+              this.successMessage.bulk = "";
+            } else if (form === 'schedule') {
+              this.bulkSchedule = { template: "", recipients: "", datetime: "", timezone: "(+05:30) Asia/Kolkata" };
+              this.successMessage.schedule = "";
+            }
+          }, 3000);
+        },
+        saveSmtpSettings() {
+          console.log("Saving SMTP settings:", this.smtpSettings);
+          this.successMessage.smtp = "SMTP settings saved successfully!";
+          setTimeout(() => this.successMessage.smtp = "", 3000);
+        },
+        addTemplate() {
+          if (!this.newTemplate.title || !this.newTemplate.subject || !this.newTemplate.body) {
+            alert('Please fill in all template fields.');
+            return;
+          }
+          const newId = this.templates.length > 0 ? Math.max(...this.templates.map(t => t.id)) + 1 : 1;
+          const newTpl = {
+            id: newId,
+            name: this.newTemplate.title,
+            desc: this.newTemplate.subject,
+            body: this.newTemplate.body,
+            created: new Date().toLocaleString()
+          };
+          this.templates.push(newTpl);
+          this.successMessage.templates = `Template "${newTpl.name}" added successfully!`;
+          this.newTemplate = { title: "", subject: "", body: "" }; // Reset form
+          setTimeout(() => this.successMessage.templates = "", 3000);
+        },
+        editTemplate(template) {
+          alert(`Edit feature for template "${template.name}" is not yet implemented.`);
+        },
+        deleteTemplate(id) {
+          if (confirm("Are you sure you want to delete this template?")) {
+            this.templates = this.templates.filter(t => t.id !== id);
+            alert("Template deleted successfully.");
+          }
+        }
+      },
+    }).mount("#app");
+  </script>
+</body>
+
+</html>
